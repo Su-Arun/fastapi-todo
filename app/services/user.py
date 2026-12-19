@@ -7,13 +7,26 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.entities.user import User
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import UserCreate, UserLogin, UserUpdate
 
 
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000).hex()
     return f"{salt}${digest}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    salt, _, digest = stored.partition("$")
+    candidate = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000).hex()
+    return secrets.compare_digest(candidate, digest)
+
+
+def authenticate(db: Session, data: UserLogin) -> User:
+    user = db.scalar(select(User).where(User.email == data.email))
+    if user is None or not verify_password(data.password, user.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+    return user
 
 
 def list_users(db: Session) -> list[User]:

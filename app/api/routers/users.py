@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, status
 
 from app.database.core import DBSession
-from app.schemas.user import UserCreate, UserRead, UserUpdate
+from app.schemas.user import UserCreate, UserLogin, UserRead, UserUpdate
 from app.services import user as service
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -12,6 +12,11 @@ router = APIRouter(prefix="/users", tags=["users"])
 @router.get("", response_model=list[UserRead])
 def list_users(db: DBSession):
     return service.list_users(db)
+
+
+@router.post("/login", response_model=UserRead)
+def login(data: UserLogin, db: DBSession):
+    return service.authenticate(db, data)
 
 
 @router.get("/{user_id}", response_model=UserRead)

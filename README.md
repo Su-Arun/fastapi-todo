@@ -25,3 +25,13 @@ uvicorn app.main:app --reload
 ```
 
 Docs: http://127.0.0.1:8000/docs. Tests: `pytest`.
+
+## Docker
+
+Requires the frontend repo at `../todo-frontend`.
+
+```
+docker compose up --build
+```
+
+App: http://localhost:8000 (frontend; API proxied under `/api`, docs at `/api/docs`). SQLite data persists in the `todo-data` volume.

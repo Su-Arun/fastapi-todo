@@ -1,0 +1,18 @@
+# Expects the frontend repo to sit next to this one (../todo-frontend).
+services:
+  api:
+    build: .
+    volumes:
+      - todo-data:/data
+    restart: unless-stopped
+
+  web:
+    build: ../todo-frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  todo-data:

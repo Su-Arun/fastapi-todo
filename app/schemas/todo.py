@@ -1,22 +1,38 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer
 
 from app.entities.todo import Priority
+
+
+def _priority_from_name(value):
+    if isinstance(value, str) and value in Priority.__members__:
+        return Priority[value]
+    return value
+
+
+# Accept/return priority by name ("High"); numeric values are still accepted on input.
+PriorityField = Annotated[
+    Priority,
+    BeforeValidator(_priority_from_name),
+    PlainSerializer(lambda p: p.name, return_type=str),
+]
 
 
 class TodoCreate(BaseModel):
     user_id: uuid.UUID
     description: str
     due_date: datetime | None = None
-    priority: Priority = Priority.Medium
+    priority: PriorityField = Priority.Medium
 
 
 class TodoUpdate(BaseModel):
     description: str | None = None
     due_date: datetime | None = None
-    priority: Priority | None = None
+    priority: PriorityField | None = None
     is_completed: bool | None = None
 
 
@@ -30,4 +46,4 @@ class TodoRead(BaseModel):
     is_completed: bool
     created_at: datetime
     completed_at: datetime | None
-    priority: Priority
+    priority: PriorityField
